@@ -1,0 +1,113 @@
+﻿{% extends "base.html" %}
+{% from "macros.html" import admin_nav %}
+{% block title %}Пациенты — панель администратора{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">CRUD-раздел</span>
+            <h1>Пациенты клиники</h1>
+            <p>Добавляйте карточки, редактируйте контакты и архивируйте без потери истории приёмов.</p>
+        </div>
+    </div>
+</section>
+
+<div class="container">{{ admin_nav('patients') }}</div>
+
+<section class="section section-topless" id="patients-page">
+    <div class="container">
+        <div class="admin-forms-grid">
+            <div class="panel">
+                <div class="panel-head"><div><h2>Добавить пациента</h2><p>ФИО и телефон — обязательные поля</p></div></div>
+                <form method="post" action="{{ url_for('add_patient_route') }}" id="add-patient-form" data-testid="add-patient-form" class="compact-form">
+                    <div class="form-field">
+                        <label for="input-patient-fio">ФИО</label>
+                        <input type="text" name="fio" id="input-patient-fio" placeholder="Иванов Иван Иванович" minlength="2" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="input-patient-phone">Телефон</label>
+                        <input type="tel" name="phone" id="input-patient-phone" placeholder="+7 900 111-22-33" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block" id="btn-add-patient">Добавить пациента</button>
+                </form>
+            </div>
+
+            <div class="panel panel-info">
+                <div class="panel-head"><div><h2>Мягкое удаление</h2><p>Требование ЛР 17</p></div></div>
+                <p>Кнопка «В архив» не стирает пациента физически: данные и история приёмов сохраняются, а карточка исчезает из активного списка. Восстановить её можно на вкладке «Архив».</p>
+                <div class="info-stats">
+                    <span><b>{{ active_count }}</b> активных</span>
+                    <span><b>{{ archived_count }}</b> в архиве</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <div>
+                    <h2>Список пациентов</h2>
+                    <p>Всего в текущей вкладке: {{ patients|length }}</p>
+                </div>
+                <div class="tabs">
+                    <a href="{{ url_for('patients_page') }}" id="patients-tab-active"
+                       class="tab {% if not show_archived %}active{% endif %}">Активные</a>
+                    <a href="{{ url_for('patients_page', archived=1) }}" id="patients-tab-archived"
+                       class="tab {% if show_archived %}active{% endif %}">Архив ({{ archived_count }})</a>
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table" id="patients-table" data-testid="patients-table">
+                    <thead>
+                        <tr><th>ID</th><th>ФИО</th><th>Телефон</th><th>Статус</th><th>Действия</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for patient in patients %}
+                        <tr id="patient-row-{{ patient.id }}" data-testid="patient-row-{{ patient.id }}">
+                            <td data-label="ID">{{ patient.id }}</td>
+                            <td data-label="ФИО"><b>{{ patient.fio }}</b></td>
+                            <td data-label="Телефон"><a href="tel:{{ patient.phone }}">{{ patient.phone }}</a></td>
+                            <td data-label="Статус">
+                                {% if patient.is_deleted %}
+                                    <span class="badge badge-muted">В архиве</span>
+                                {% else %}
+                                    <span class="badge badge-success">Активен</span>
+                                {% endif %}
+                            </td>
+                            <td data-label="Действия">
+                                <div class="row-actions">
+                                    {% if not patient.is_deleted %}
+                                    <a href="{{ url_for('edit_patient', patient_id=patient.id) }}"
+                                       class="btn btn-soft btn-sm" id="edit-patient-{{ patient.id }}">Изменить</a>
+                                    <form method="post" action="{{ url_for('delete_patient_route', patient_id=patient.id) }}"
+                                          class="inline-form">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                id="delete-patient-{{ patient.id }}">В архив</button>
+                                    </form>
+                                    {% else %}
+                                    <form method="post" action="{{ url_for('restore_patient_route', patient_id=patient.id) }}" class="inline-form">
+                                        <button type="submit" class="btn btn-outline btn-sm"
+                                                id="restore-patient-{{ patient.id }}">Восстановить</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if not patients %}
+            <div class="empty-state" data-testid="patients-empty">
+                <div class="empty-icon">👤</div>
+                <h3>{{ 'Архив пуст' if show_archived else 'Пациентов пока нет' }}</h3>
+                <p>{{ 'Все карточки находятся в активном списке.' if show_archived else 'Добавьте первого пациента через форму выше.' }}</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_nav, appointments_table, status_badge %}
+{% block title %}Панель администратора — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">Панель управления</span>
+            <h1>Добрый день, {{ current_user.login }}</h1>
+            <p>Расписание, записи и пациенты клиники — в одном месте.</p>
+        </div>
+        <div class="page-hero-actions">
+            <a href="{{ url_for('admin_schedule') }}" class="btn btn-primary" id="btn-dashboard-schedule">Управлять расписанием</a>
+            <a href="{{ url_for('patients_page') }}" class="btn btn-outline" id="btn-dashboard-patients">Пациенты</a>
+        </div>
+    </div>
+</section>
+
+<div class="container">{{ admin_nav('dashboard') }}</div>
+
+<section class="section section-topless" id="admin-dashboard">
+    <div class="container">
+        <div class="stats-grid stats-grid-admin">
+            <div class="stat-card stat-card-line">
+                <span class="stat-icon">👥</span>
+                <div><span class="stat-value" id="stat-patients">{{ stats.patients }}</span><span class="stat-label">активных пациентов</span></div>
+            </div>
+            <div class="stat-card stat-card-line">
+                <span class="stat-icon">📅</span>
+                <div><span class="stat-value" id="stat-today">{{ stats.today_appointments }}</span><span class="stat-label">записей на сегодня</span></div>
+            </div>
+            <div class="stat-card stat-card-line">
+                <span class="stat-icon">🕐</span>
+                <div><span class="stat-value" id="stat-free">{{ stats.free_slots }}</span><span class="stat-label">свободных окон</span></div>
+            </div>
+            <div class="stat-card stat-card-line">
+                <span class="stat-icon">✉️</span>
+                <div><span class="stat-value" id="stat-sms">{{ stats.sms }}</span><span class="stat-label">SMS отправлено</span></div>
+            </div>
+        </div>
+
+        <div class="admin-grid">
+            <div class="admin-main">
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Записи на сегодня</h2>
+                            <p>{{ today|ru_date }} · {{ today|weekday_ru }}</p>
+                        </div>
+                        <a href="{{ url_for('admin_appointments', date=today) }}" class="link-arrow" id="link-today-appointments">Все записи →</a>
+                    </div>
+                    {{ appointments_table(today_appointments, today, cancel=False) }}
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div><h2>Последние заявки</h2><p>Онлайн-записи за всё время</p></div>
+                        <a href="{{ url_for('admin_appointments') }}" class="link-arrow">Открыть журнал →</a>
+                    </div>
+                    <div class="mini-table">
+                        {% for a in recent_appointments %}
+                        <div class="mini-row" id="recent-appointment-{{ a.id }}">
+                            <div class="mini-date"><b>{{ a.date|ru_date }}</b><span>{{ a.time }}</span></div>
+                            <div class="mini-main"><b>{{ a.patient_fio }}</b><span>{{ a.service_name }} · {{ a.doctor_fio }}</span></div>
+                            {{ status_badge(a.status) }}
+                        </div>
+                        {% endfor %}
+                        {% if not recent_appointments %}<p class="muted">Записей пока нет.</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <aside class="admin-aside">
+                <div class="panel">
+                    <div class="panel-head"><h2>Быстрые действия</h2></div>
+                    <div class="quick-actions">
+                        <a href="{{ url_for('admin_schedule') }}" class="quick-action" id="quick-add-slot">
+                            <span>＋</span><div><b>Добавить слот</b><small>Новое окно в расписании</small></div>
+                        </a>
+                        <a href="{{ url_for('admin_schedule') }}#csv-upload" class="quick-action" id="quick-upload-csv">
+                            <span>⇪</span><div><b>Загрузить CSV</b><small>Импорт расписания</small></div>
+                        </a>
+                        <a href="{{ url_for('patients_page') }}" class="quick-action" id="quick-add-patient">
+                            <span>＋</span><div><b>Пациенты</b><small>Карточки и архив</small></div>
+                        </a>
+                        <a href="{{ url_for('admin_appointments') }}" class="quick-action" id="quick-appointments">
+                            <span>☰</span><div><b>Записи на день</b><small>Контроль потока</small></div>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <h2>SMS-журнал</h2>
+                        <a href="{{ url_for('admin_sms') }}" class="link-arrow" id="link-sms-log">Все →</a>
+                    </div>
+                    <div class="sms-list">
+                        {% for m in recent_sms %}
+                        <div class="sms-item">
+                            <span class="sms-dot {% if m.status == 'sent' %}ok{% endif %}"></span>
+                            <div><b>{{ m.phone }}</b><p>{{ m.message }}</p><small>{{ m.created_at }}</small></div>
+                        </div>
+                        {% endfor %}
+                        {% if not recent_sms %}<p class="muted">Сообщений пока нет.</p>{% endif %}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Редактирование пациента — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="{{ url_for('patients_page') }}">Пациенты</a><span>/</span><span>Редактирование</span>
+            </nav>
+            <h1>Редактирование пациента</h1>
+            <p>Карточка №{{ patient.id }} · создана в базе клиники</p>
+        </div>
+    </div>
+</section>
+
+<section class="section section-topless">
+    <div class="container narrow-container">
+        <div class="form-card" id="edit-patient-page">
+            <form method="post" action="{{ url_for('edit_patient', patient_id=patient.id) }}"
+                  id="edit-patient-form" data-testid="edit-patient-form">
+                <div class="form-field">
+                    <label for="edit-fio">ФИО</label>
+                    <input type="text" name="fio" id="edit-fio" value="{{ patient.fio }}" minlength="2" required>
+                </div>
+                <div class="form-field">
+                    <label for="edit-phone">Телефон</label>
+                    <input type="tel" name="phone" id="edit-phone" value="{{ patient.phone }}" required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-save-patient">Сохранить изменения</button>
+                    <a href="{{ url_for('patients_page') }}" class="btn btn-ghost">Отмена</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="info-banner">
+            <span class="info-icon">i</span>
+            <p>Изменения сохраняются в таблице patients. Телефон используется для SMS-подтверждений и поиска карточки.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

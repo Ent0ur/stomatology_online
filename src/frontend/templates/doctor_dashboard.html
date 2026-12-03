@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+{% block title %}Кабинет врача — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">Кабинет врача</span>
+            <h1>{{ doctor.fio if doctor else 'Расписание врача' }}</h1>
+            <p>{{ doctor.specialization if doctor else '' }} · расписание и пациенты на день</p>
+        </div>
+        <span class="page-hero-badge">Роль: <b>врач</b></span>
+    </div>
+</section>
+
+<section class="section section-topless" id="doctor-dashboard">
+    <div class="container">
+        <div class="panel">
+            <div class="panel-head">
+                <div><h2>Приёмы на {{ selected_date|ru_date }}</h2><p>{{ selected_date|weekday_ru }} · {% if appointments %}{{ appointments|length }} {{ appointments|length|plural_ru('запись,записи,записей') }}{% else %}записей нет{% endif %}</p></div>
+            </div>
+            <form class="inline-filter" method="get" action="{{ url_for('doctor_dashboard') }}" id="doctor-date-filter">
+                <div class="filter-field">
+                    <label for="doctor-date">Дата</label>
+                    <input type="date" name="date" id="doctor-date" value="{{ selected_date }}" min="{{ today_iso }}">
+                </div>
+                <button type="submit" class="btn btn-soft" id="btn-doctor-filter">Показать</button>
+            </form>
+
+            <div class="date-pills" id="doctor-date-pills" aria-label="Быстрый выбор даты">
+                {% for day in quick_dates %}
+                <a href="{{ url_for('doctor_dashboard', date=day.iso) }}"
+                   class="date-pill {% if selected_date == day.iso %}active{% endif %}"
+                   id="doctor-date-pill-{{ day.iso }}" data-date="{{ day.iso }}">
+                    <span>{% if day.is_today %}Сегодня{% else %}{{ day.weekday }}{% endif %}</span>
+                    <b>{{ day.day }}</b>
+                    <small>{{ day.month }}</small>
+                    {% if appointment_counts.get(day.iso) %}
+                    <em class="date-pill-count" title="Записей: {{ appointment_counts.get(day.iso) }}">{{ appointment_counts.get(day.iso) }}</em>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="table-wrap">
+                <table class="data-table" id="doctor-appointments-table" data-testid="doctor-appointments-table">
+                    <thead><tr><th>Время</th><th>Пациент</th><th>Телефон</th><th>Услуга</th><th>Статус</th></tr></thead>
+                    <tbody>
+                        {% for a in appointments %}
+                        <tr id="doctor-appointment-{{ a.id }}" data-testid="doctor-appointment-{{ a.id }}">
+                            <td data-label="Время"><b>{{ a.time }}</b></td>
+                            <td data-label="Пациент">{{ a.patient_fio }}</td>
+                            <td data-label="Телефон"><a href="tel:{{ a.patient_phone }}">{{ a.patient_phone }}</a></td>
+                            <td data-label="Услуга">{{ a.service_name }}</td>
+                            <td data-label="Статус">{{ status_badge(a.status) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not appointments %}
+            <div class="empty-state" data-testid="doctor-appointments-empty">
+                <div class="empty-icon">☕</div>
+                <h3>Приёмов нет</h3>
+                <p>На выбранную дату пациенты не записаны.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="panel">
+            <div class="panel-head"><div><h2>Мои слоты</h2><p>Свободные и занятые окна на {{ selected_date|ru_date }}</p></div></div>
+            <div class="slot-grid">
+                {% for slot in slots %}
+                    {% if slot.status == 'free' %}
+                    <div class="slot slot-free slot-static" id="doctor-slot-{{ slot.id }}">
+                        <b>{{ slot.time }}</b><span>свободно</span>
+                    </div>
+                    {% else %}
+                    <div class="slot slot-booked" id="doctor-slot-{{ slot.id }}">
+                        <b>{{ slot.time }}</b><span>занято</span>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% if not slots %}
+            <div class="empty-state"><div class="empty-icon">📅</div><h3>Слотов нет</h3><p>Администратор ещё не добавил окна на эту дату.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

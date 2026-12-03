@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Запись на приём — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="{{ url_for('index') }}">Главная</a><span>/</span>
+                <a href="{{ url_for('schedule') }}">Расписание</a><span>/</span><span>Запись</span>
+            </nav>
+            <h1>Подтверждение записи</h1>
+            <p>Проверьте данные и укажите ФИО с телефоном — этого достаточно для записи.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section section-topless">
+    <div class="container booking-layout">
+        <div class="booking-main">
+            {% if slot %}
+            <div class="selected-slot-card" id="booking-slot-summary" data-slot-id="{{ slot.id }}">
+                <div class="selected-slot-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 3v4M16 3v4M3 10h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div class="selected-slot-info">
+                    <span class="eyebrow">Выбранное время</span>
+                    <h2>{{ slot.date|weekday_ru }}, {{ slot.date|ru_date }} в {{ slot.time }}</h2>
+                    <p>{{ slot.doctor_fio }} · {{ slot.specialization }}</p>
+                </div>
+                <a href="{{ url_for('schedule', date=slot.date, doctor_id=slot.doctor_id) }}"
+                   class="btn btn-ghost btn-sm" id="btn-change-slot">Изменить</a>
+            </div>
+            {% else %}
+            <div class="form-card">
+                <h2>Выберите свободное окно</h2>
+                <p class="muted">Можно начать запись прямо отсюда — выберите врача и время в списке.</p>
+                {% if not free_slots %}
+                <div class="empty-state">
+                    <div class="empty-icon">📅</div>
+                    <h3>Свободных окон нет</h3>
+                    <p>Посмотрите расписание — возможно, есть места на другую дату.</p>
+                    <a href="{{ url_for('schedule') }}" class="btn btn-primary">Открыть расписание</a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if slot or free_slots %}
+            <form method="post" action="{{ url_for('book') }}" class="form-card booking-form"
+                  id="booking-form" data-testid="booking-form">
+                {% if slot %}
+                <input type="hidden" name="slot_id" value="{{ slot.id }}" id="input-slot-id">
+                {% else %}
+                <div class="form-field">
+                    <label for="select-slot">Свободное окно <span class="req">*</span></label>
+                    <select name="slot_id" id="select-slot" required>
+                        <option value="" disabled {% if not form_data.service_id %}selected{% endif %}>Выберите дату и время</option>
+                        {% for free in free_slots %}
+                        <option value="{{ free.id }}" {% if form_data.service_id and loop.first %}selected{% endif %}>
+                            {{ free.date|ru_date }} {{ free.time }} — {{ free.doctor_fio }} ({{ free.specialization }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% endif %}
+
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="input-fio">ФИО <span class="req">*</span></label>
+                        <input type="text" name="fio" id="input-fio" value="{{ form_data.fio }}"
+                               placeholder="Иванов Иван Иванович" autocomplete="name" minlength="2" required>
+                        <small class="field-hint">Как в документе, чтобы администратор вас нашёл.</small>
+                    </div>
+                    <div class="form-field">
+                        <label for="input-phone">Телефон <span class="req">*</span></label>
+                        <input type="tel" name="phone" id="input-phone" value="{{ form_data.phone }}"
+                               placeholder="+7 900 111-22-33" autocomplete="tel" required>
+                        <small class="field-hint">Формат: +7 XXX XXX-XX-XX — на этот номер придёт SMS.</small>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="select-service">Услуга <span class="req">*</span></label>
+                    <select name="service_id" id="select-service" required>
+                        <option value="" disabled {% if not form_data.service_id %}selected{% endif %}>Выберите услугу</option>
+                        {% for service in services %}
+                        <option value="{{ service.id }}" {% if form_data.service_id == service.id %}selected{% endif %}>
+                            {{ service.name }} — {{ service.duration }} мин
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <label class="checkbox-row" for="input-consent">
+                    <input type="checkbox" id="input-consent" checked required>
+                    <span>Согласен на обработку персональных данных для оформления записи.</span>
+                </label>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg" id="btn-confirm-booking">
+                        Подтвердить запись
+                    </button>
+                    <a href="{{ url_for('schedule') }}" class="btn btn-ghost">Вернуться к расписанию</a>
+                </div>
+                <p class="form-note">
+                    Нажимая кнопку, вы создаёте запись. Слот сразу станет занятым для других пациентов.
+                </p>
+            </form>
+            {% endif %}
+        </div>
+
+        <aside class="booking-aside">
+            <div class="aside-card">
+                <h3>Что будет дальше</h3>
+                <ol class="mini-steps">
+                    <li><span>1</span> Система проверит, что слот ещё свободен.</li>
+                    <li><span>2</span> Запись сохранится в расписании клиники.</li>
+                    <li><span>3</span> На телефон придёт SMS с деталями.</li>
+                </ol>
+            </div>
+            <div class="aside-card aside-accent">
+                <h3>Правила отмены</h3>
+                <p>Отменить или перенести визит можно онлайн не позднее чем за {{ cancel_hours }} часов до приёма.</p>
+                <p class="muted">Позже — только через администратора клиники.</p>
+            </div>
+            <div class="aside-card">
+                <h3>Нужна помощь?</h3>
+                <p>Администратор подскажет по телефону:</p>
+                <a href="tel:+74950000000" class="phone-link">+7 (495) 000-00-00</a>
+            </div>
+        </aside>
+    </div>
+</section>
+
+{% endblock %}

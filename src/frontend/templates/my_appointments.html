@@ -1,0 +1,123 @@
+﻿{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+{% block title %}Мои записи — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">Личный кабинет пациента</span>
+            <h1>Мои записи</h1>
+            <p>
+                {% if patient %}
+                    {{ patient.fio }} · {{ patient.phone }}
+                {% else %}
+                    К аккаунту пока не привязана карточка пациента.
+                {% endif %}
+            </p>
+        </div>
+        <a href="{{ url_for('schedule') }}" class="btn btn-primary" id="btn-new-appointment">Новая запись</a>
+    </div>
+</section>
+
+<section class="section section-topless">
+    <div class="container my-layout">
+        <div class="my-main">
+            <div class="section-head section-head-sm">
+                <h2>Предстоящие визиты</h2>
+                <span class="count-pill">{{ upcoming|length }}</span>
+            </div>
+
+            <div class="appointment-list" id="my-appointments" data-testid="my-appointments">
+                {% for a in upcoming %}
+                <article class="appointment-card" id="appointment-{{ a.id }}" data-testid="appointment-{{ a.id }}">
+                    <div class="appointment-date">
+                        <span>{{ a.date|weekday_ru }}</span>
+                        <b>{{ a.date|ru_date }}</b>
+                        <strong>{{ a.time }}</strong>
+                    </div>
+                    <div class="appointment-body">
+                        <div class="appointment-top">
+                            <h3>{{ a.service_name }}</h3>
+                            {{ status_badge(a.status) }}
+                        </div>
+                        <p class="appointment-doctor">{{ a.doctor_fio }} <span>· {{ a.specialization }}</span></p>
+                        <div class="appointment-meta">
+                            <span>№{{ a.id }}</span>
+                            <span>{{ a.duration }} мин</span>
+                            <span>Каб. {{ 101 + a.doctor_id }}</span>
+                        </div>
+                        <div class="appointment-actions">
+                            {% if a.can_change %}
+                                <a href="{{ url_for('reschedule_my_appointment', appointment_id=a.id) }}"
+                                   class="btn btn-outline btn-sm" id="btn-reschedule-{{ a.id }}">Перенести</a>
+                                <form method="post" action="{{ url_for('cancel_my_appointment', appointment_id=a.id) }}"
+                                      class="inline-form">
+                                    <button type="submit" class="btn btn-danger btn-sm"
+                                            id="btn-cancel-my-{{ a.id }}">Отменить</button>
+                                </form>
+                            {% else %}
+                                <span class="locked-note" id="cancel-locked-{{ a.id }}">
+                                    Отмена онлайн недоступна: до приёма меньше {{ cancel_hours }} часов.
+                                    Позвоните администратору.
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+
+                {% if not upcoming %}
+                <div class="empty-state" data-testid="my-appointments-empty">
+                    <div class="empty-icon">🦷</div>
+                    <h3>Предстоящих визитов нет</h3>
+                    <p>Выберите свободное окно в расписании — запись займёт пару минут.</p>
+                    <a href="{{ url_for('schedule') }}" class="btn btn-primary">Записаться на приём</a>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if history %}
+            <div class="section-head section-head-sm history-head">
+                <h2>История визитов</h2>
+                <span class="count-pill">{{ history|length }}</span>
+            </div>
+            <div class="history-list">
+                {% for a in history %}
+                <div class="history-row" id="history-{{ a.id }}">
+                    <div class="history-date"><b>{{ a.date|ru_date }}</b><span>{{ a.time }}</span></div>
+                    <div class="history-info">
+                        <b>{{ a.service_name }}</b>
+                        <span>{{ a.doctor_fio }}</span>
+                    </div>
+                    {{ status_badge(a.status) }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <aside class="my-aside">
+            <div class="aside-card aside-accent">
+                <h3>Правило 12 часов</h3>
+                <p>Отменить или перенести запись онлайн можно не позднее чем за {{ cancel_hours }} часов до приёма.</p>
+                <p class="muted">Если времени меньше — позвоните администратору, он найдёт решение.</p>
+            </div>
+            <div class="aside-card">
+                <h3>Памятка</h3>
+                <ul class="check-list">
+                    <li>Приходите за 10–15 минут до приёма.</li>
+                    <li>Возьмите документ, удостоверяющий личность.</li>
+                    <li>Сообщите об аллергиях до начала лечения.</li>
+                </ul>
+            </div>
+            <div class="aside-card">
+                <h3>Связаться с клиникой</h3>
+                <a href="tel:+74950000000" class="phone-link">+7 (495) 000-00-00</a>
+                <p class="muted">Ежедневно, 9:00–21:00</p>
+            </div>
+        </aside>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+# Виртуальное окружение и кэши Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Базы данных: рабочая и тестовая (создаются локально)
+src/db/project.db
+src/db/project.db-wal
+src/db/project.db-shm
+tests/test_project.db
+tests/test_project.db-wal
+tests/test_project.db-shm
+
+# Логи
+app.log
+*.log
+
+# Артефакты прогона тестов
+tests/_*
+tests/server.log
+
+# Локальные инструменты и кэш браузера
+.tools/
+.selenium-cache/
+.chrome-tmp/
+.chrome-profile*/
+
+# Редакторы и ОС
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

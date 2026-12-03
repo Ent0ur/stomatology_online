@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Запись оформлена — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="section success-section">
+    <div class="container success-wrap">
+        <div class="success-card" id="booking-success" data-appointment-id="{{ appointment.id }}">
+            <div class="success-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="eyebrow">Запись №<span id="success-appointment-id">{{ appointment.id }}</span></span>
+            <h1>Запись успешно оформлена</h1>
+            <p class="lead">Мы сохранили ваше время в расписании. Подтверждение отправлено на телефон.</p>
+
+            <div class="success-details">
+                <div class="detail-row">
+                    <span>Дата и время</span>
+                    <b>{{ appointment.date|weekday_ru }}, {{ appointment.date|ru_date }}, {{ appointment.time }}</b>
+                </div>
+                <div class="detail-row">
+                    <span>Врач</span>
+                    <b>{{ appointment.doctor_fio }}</b>
+                    <small>{{ appointment.specialization }}</small>
+                </div>
+                <div class="detail-row">
+                    <span>Услуга</span>
+                    <b>{{ appointment.service_name }}</b>
+                    <small>{{ appointment.duration }} мин</small>
+                </div>
+                <div class="detail-row">
+                    <span>Пациент</span>
+                    <b>{{ appointment.patient_fio }}</b>
+                    <small>{{ appointment.patient_phone }}</small>
+                </div>
+                <div class="detail-row sms-row" id="sms-status" data-sms-status="{{ sms.status if sms else 'pending' }}">
+                    <span>SMS-уведомление</span>
+                    {% if sms and sms.status == 'sent' %}
+                        <b class="text-success">Отправлено на {{ sms.phone }}</b>
+                        <small>{{ sms.created_at }}</small>
+                    {% else %}
+                        <b>Ожидает отправки</b>
+                        <small>Проверьте номер телефона у администратора.</small>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="success-actions">
+                {% if current_user and current_user.role == 'client' %}
+                <a href="{{ url_for('my_appointments') }}" class="btn btn-primary btn-lg" id="btn-go-my">Мои записи</a>
+                {% else %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg" id="btn-register-after-booking">Создать личный кабинет</a>
+                {% endif %}
+                <a href="{{ url_for('index') }}" class="btn btn-ghost btn-lg" id="btn-success-home">На главную</a>
+            </div>
+            <p class="success-note">
+                Приходите за 10–15 минут до приёма. Если планы изменятся, отмените запись онлайн
+                не позднее чем за {{ cancel_hours }} часов.
+            </p>
+        </div>
+
+        <div class="success-side">
+            <div class="aside-card">
+                <h3>Сохраните номер</h3>
+                <p>Номер записи <b>№{{ appointment.id }}</b> понадобится при звонке администратору.</p>
+            </div>
+            <div class="aside-card aside-accent">
+                <h3>Напоминание</h3>
+                <p>SMS придёт повторно за сутки до визита. Убедитесь, что номер указан верно.</p>
+            </div>
+            <div class="aside-card">
+                <h3>Адрес клиники</h3>
+                <p>Москва, ул. Здоровья, 12<br>Ежедневно, 9:00–21:00</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

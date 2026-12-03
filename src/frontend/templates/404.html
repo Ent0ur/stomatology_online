@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена — Стоматология онлайн{% endblock %}
+{% block content %}
+<section class="section error-section" id="not-found-page">
+    <div class="container error-card">
+        <span class="error-code">404</span>
+        <h1>Страница не найдена</h1>
+        <p>Возможно, ссылка устарела или в адресе опечатка. Вернитесь на главную или посмотрите расписание врачей.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">На главную</a>
+            <a href="{{ url_for('schedule') }}" class="btn btn-outline">Расписание</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

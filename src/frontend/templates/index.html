@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}Стоматология онлайн — запись к врачу 24/7{% endblock %}
+{% block content %}
+
+<section class="hero" id="hero">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><span class="pulse-dot"></span> Онлайн-запись работает 24/7</span>
+            <h1>Здоровая улыбка <span class="accent">без звонков и очередей</span></h1>
+            <p class="lead">
+                Выберите врача, дату и удобное время в актуальном расписании.
+                Подтверждение придёт на телефон — останется только прийти на приём.
+            </p>
+            <div class="hero-actions">
+                <a href="{{ url_for('schedule') }}" class="btn btn-primary btn-lg" id="btn-book-hero">
+                    Записаться на приём
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
+                <a href="#services" class="btn btn-ghost btn-lg" id="btn-services-hero">Наши услуги</a>
+            </div>
+            <ul class="hero-points">
+                <li><span class="check">✓</span> Свободные окна в реальном времени</li>
+                <li><span class="check">✓</span> Без регистрации для записи</li>
+                <li><span class="check">✓</span> Отмена и перенос онлайн</li>
+            </ul>
+        </div>
+
+        <div class="hero-art" aria-hidden="true">
+            <div class="hero-blob"></div>
+            <div class="hero-tooth">
+                <svg viewBox="0 0 220 240" fill="none">
+                    <path d="M110 24c-28 0-46 10-64 22-12 8-16 26-10 46 5 17 10 28 15 52 5 20 7 34 17 34 11 0 11-25 16-42 3-9 9-14 26-14s23 5 26 14c5 17 5 42 16 42 10 0 12-14 17-34 5-24 10-35 15-52 6-20 2-38-10-46-18-12-36-22-64-22z" fill="url(#toothGrad)"/>
+                    <path d="M110 24c-28 0-46 10-64 22-12 8-16 26-10 46 5 17 10 28 15 52 5 20 7 34 17 34 11 0 11-25 16-42 3-9 9-14 26-14s23 5 26 14c5 17 5 42 16 42 10 0 12-14 17-34 5-24 10-35 15-52 6-20 2-38-10-46-18-12-36-22-64-22z" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M72 72c9-11 21-16 38-16" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".7"/>
+                    <defs>
+                        <linearGradient id="toothGrad" x1="40" y1="20" x2="180" y2="190" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#f0fdfa"/><stop offset="1" stop-color="#99f6e4"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+            </div>
+            {% if next_slots %}
+            {% set nearest = next_slots[0] %}
+            <div class="float-card float-card-top">
+                <span class="float-icon">🦷</span>
+                <div><small>Ближайшее окно</small><b>{{ nearest.time }}</b><span>{{ nearest.date|ru_date }} · {{ nearest.doctor_fio.split()[0] }}</span></div>
+            </div>
+            {% endif %}
+            <div class="float-card float-card-bottom">
+                <span class="float-icon float-icon-green">✓</span>
+                <div><small>SMS-подтверждение</small><b>Запись принята</b><span>Напоминание перед приёмом</span></div>
+            </div>
+            <div class="rating-pill">
+                <span class="stars">★★★★★</span>
+                <span><b>4,9</b> · 1 200+ отзывов</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="stats-strip">
+    <div class="container stats-grid">
+        <div class="stat-card">
+            <span class="stat-value">{{ stats.doctors }}</span>
+            <span class="stat-label">врача-стоматолога</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ stats.services }}</span>
+            <span class="stat-label">видов лечения</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ stats.free_slots }}</span>
+            <span class="stat-label">свободных окон</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">24/7</span>
+            <span class="stat-label">онлайн-запись</span>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="services">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Услуги клиники</span>
+                <h2>Лечение, которому доверяют</h2>
+            </div>
+            <a href="{{ url_for('schedule') }}" class="btn btn-outline">Выбрать время</a>
+        </div>
+        <div class="services-grid">
+            {% for service in services %}
+            <article class="service-card" id="service-card-{{ service.id }}">
+                <span class="service-icon">
+                    {% if loop.index == 1 %}
+                    <svg viewBox="0 0 24 24"><path d="M12 3l2.1 4.6L19 9l-3.4 3.5.8 5L12 15l-4.4 2.5.8-5L5 9l4.9-1.4L12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    {% elif loop.index == 2 %}
+                    <svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 11c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                    {% elif loop.index == 3 %}
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    {% elif loop.index == 4 %}
+                    <svg viewBox="0 0 24 24"><path d="M8 3v6a4 4 0 008 0V3M12 13v8M8 21h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                    {% else %}
+                    <svg viewBox="0 0 24 24"><path d="M12 3l2 6h6l-5 4 2 6-5-4-5 4 2-6-5-4h6l2-6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                    {% endif %}
+                </span>
+                <h3>{{ service.name }}</h3>
+                <p class="muted">Современные материалы, бережный подход и понятная стоимость.</p>
+                <div class="service-meta"><span>⏱ {{ service.duration }} мин</span><a href="{{ url_for('schedule') }}">Записаться →</a></div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-soft">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Почему онлайн</span>
+                <h2>Запись, которая экономит ваше время</h2>
+            </div>
+        </div>
+        <div class="features-grid">
+            <article class="feature">
+                <span class="feature-icon">01</span>
+                <h3>Актуальное расписание</h3>
+                <p>Свободные и занятые окна обновляются автоматически — накладок и двойных записей нет.</p>
+            </article>
+            <article class="feature">
+                <span class="feature-icon">02</span>
+                <h3>Запись за пару минут</h3>
+                <p>Врач, дата, время, ФИО и телефон. Всё, что нужно, — без регистрации и звонков.</p>
+            </article>
+            <article class="feature">
+                <span class="feature-icon">03</span>
+                <h3>Прозрачные правила</h3>
+                <p>Отменить или перенести визит можно онлайн не позднее чем за 12 часов до приёма.</p>
+            </article>
+            <article class="feature">
+                <span class="feature-icon">04</span>
+                <h3>SMS-подтверждение</h3>
+                <p>Сразу после записи на телефон приходит номер записи, дата, время и имя врача.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="doctors">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Наша команда</span>
+                <h2>Врачи, которые рядом</h2>
+            </div>
+            <a href="{{ url_for('schedule') }}" class="btn btn-outline">Всё расписание</a>
+        </div>
+        <div class="doctors-grid">
+            {% for doctor in doctors %}
+            <article class="doctor-card" id="doctor-card-{{ doctor.id }}">
+                <div class="doctor-avatar" aria-hidden="true">{{ doctor.fio[:1] }}</div>
+                <div class="doctor-info">
+                    <h3>{{ doctor.fio }}</h3>
+                    <p>{{ doctor.specialization }}</p>
+                    <span class="doctor-exp">Стаж более {{ 8 + doctor.id * 3 }} лет</span>
+                </div>
+                <a href="{{ url_for('schedule', doctor_id=doctor.id) }}" class="btn btn-soft btn-sm"
+                   id="doctor-schedule-{{ doctor.id }}">Записаться</a>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section section-soft" id="how">
+    <div class="container">
+        <div class="section-head">
+            <div>
+                <span class="eyebrow">Как это работает</span>
+                <h2>Четыре шага до приёма</h2>
+            </div>
+        </div>
+        <ol class="steps-grid">
+            <li class="step">
+                <span class="step-num">1</span>
+                <h3>Выберите врача</h3>
+                <p>Специализация, стаж и ближайшие свободные окна — на одной странице.</p>
+            </li>
+            <li class="step">
+                <span class="step-num">2</span>
+                <h3>Выберите время</h3>
+                <p>Нажмите на свободный слот в расписании — он сразу закрепится за формой.</p>
+            </li>
+            <li class="step">
+                <span class="step-num">3</span>
+                <h3>Укажите данные</h3>
+                <p>ФИО, телефон и услуга. Телефон нужен только для подтверждения записи.</p>
+            </li>
+            <li class="step">
+                <span class="step-num">4</span>
+                <h3>Получите SMS</h3>
+                <p>После подтверждения приходит сообщение с номером записи и деталями визита.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<section class="cta-section">
+    <div class="container cta-card">
+        <div>
+            <span class="eyebrow eyebrow-light">Свободные окна уже сегодня</span>
+            <h2>Начните с заботы о здоровье</h2>
+            <p>Посмотрите расписание и выберите удобное время — запись займёт не больше двух минут.</p>
+        </div>
+        <a href="{{ url_for('schedule') }}" class="btn btn-light btn-lg" id="btn-cta-book">Записаться онлайн</a>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,90 @@
+{% macro admin_nav(active) %}
+<nav class="subnav" aria-label="Разделы панели администратора">
+    <a href="{{ url_for('admin_dashboard') }}" id="admin-nav-dashboard"
+       class="subnav-link {% if active == 'dashboard' %}active{% endif %}">Обзор</a>
+    <a href="{{ url_for('admin_schedule') }}" id="admin-nav-schedule"
+       class="subnav-link {% if active == 'schedule' %}active{% endif %}">Расписание</a>
+    <a href="{{ url_for('admin_appointments') }}" id="admin-nav-appointments"
+       class="subnav-link {% if active == 'appointments' %}active{% endif %}">Записи на день</a>
+    <a href="{{ url_for('patients_page') }}" id="admin-nav-patients"
+       class="subnav-link {% if active == 'patients' %}active{% endif %}">Пациенты</a>
+    <a href="{{ url_for('admin_sms') }}" id="admin-nav-sms"
+       class="subnav-link {% if active == 'sms' %}active{% endif %}">SMS-журнал</a>
+</nav>
+{% endmacro %}
+
+{% macro status_badge(status, label=None) %}
+<span class="badge badge-{{ status|status_class }}" data-status="{{ status }}">
+    {{ label or status|appointment_status }}
+</span>
+{% endmacro %}
+
+{% macro appointments_table(appointments, date_value, cancel=False) %}
+<div class="table-wrap">
+    <table class="data-table" id="appointments-table" data-testid="appointments-table">
+        <thead>
+            <tr>
+                <th>№</th>
+                <th>Время</th>
+                <th>Пациент</th>
+                <th>Телефон</th>
+                <th>Врач</th>
+                <th>Услуга</th>
+                <th>Статус</th>
+                {% if cancel %}<th>Действие</th>{% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in appointments %}
+            <tr id="appointment-row-{{ a.id }}" data-testid="appointment-row-{{ a.id }}">
+                <td data-label="№">{{ a.id }}</td>
+                <td data-label="Время"><b>{{ a.time }}</b><br><span class="muted">{{ a.date|ru_date }}</span></td>
+                <td data-label="Пациент">{{ a.patient_fio }}</td>
+                <td data-label="Телефон"><a href="tel:{{ a.patient_phone }}">{{ a.patient_phone }}</a></td>
+                <td data-label="Врач">{{ a.doctor_fio }}<br><span class="muted">{{ a.specialization }}</span></td>
+                <td data-label="Услуга">{{ a.service_name }}</td>
+                <td data-label="Статус">{{ status_badge(a.status) }}</td>
+                {% if cancel %}
+                <td data-label="Действие">
+                    {% if a.status == 'active' %}
+                    <form method="post" action="{{ url_for('admin_cancel_appointment', appointment_id=a.id) }}" class="inline-form">
+                        <input type="hidden" name="date" value="{{ date_value }}">
+                        <button type="submit" class="btn btn-danger btn-sm"
+                                id="btn-cancel-appointment-{{ a.id }}">Отменить</button>
+                    </form>
+                    {% else %}
+                        <span class="muted">—</span>
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if not appointments %}
+    <div class="empty-state" data-testid="appointments-empty">
+        <div class="empty-icon">—</div>
+        <h3>Записей нет</h3>
+        <p>На выбранную дату ещё никто не записан.</p>
+    </div>
+{% endif %}
+{% endmacro %}
+
+{% macro slot_grid(slots) %}
+<div class="slot-grid">
+    {% for slot in slots %}
+        {% if slot.status == 'free' %}
+            <a href="{{ url_for('book', slot_id=slot.id) }}" class="slot slot-free"
+               id="slot-{{ slot.id }}" data-testid="slot-{{ slot.id }}" data-slot-id="{{ slot.id }}">
+                <b>{{ slot.time }}</b><span>свободно</span>
+            </a>
+        {% else %}
+            <div class="slot slot-booked" id="slot-{{ slot.id }}"
+                 data-testid="slot-{{ slot.id }}" aria-disabled="true">
+                <b>{{ slot.time }}</b><span>занято</span>
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>
+{% endmacro %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Регистрация пациента — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="section auth-section">
+    <div class="container auth-grid">
+        <div class="auth-info">
+            <span class="eyebrow">Новый пациент</span>
+            <h1>Создайте личный кабинет</h1>
+            <p class="lead">Кабинет позволит видеть свои записи, отменять и переносить визиты без звонков.</p>
+            <div class="auth-benefits">
+                <div class="auth-benefit">
+                    <span class="feature-icon">1</span>
+                    <div><b>Все записи под рукой</b><p>Дата, время, врач, услуга и статус.</p></div>
+                </div>
+                <div class="auth-benefit">
+                    <span class="feature-icon">2</span>
+                    <div><b>Управление визитом</b><p>Отмена и перенос не позднее чем за {{ cancel_hours }} часов.</p></div>
+                </div>
+                <div class="auth-benefit">
+                    <span class="feature-icon">3</span>
+                    <div><b>Быстрая повторная запись</b><p>ФИО и телефон подставляются автоматически.</p></div>
+                </div>
+            </div>
+            <div class="info-banner info-banner-vertical">
+                <span class="info-icon">i</span>
+                <p>Регистрация не обязательна для записи, но удобна для управления визитами.</p>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-card-head">
+                <h2>Регистрация</h2>
+                <p>Заполните данные — аккаунт пациента создаётся сразу.</p>
+            </div>
+            <form method="post" action="{{ url_for('register') }}" id="register-form" data-testid="register-form">
+                <div class="form-field">
+                    <label for="reg-fio">ФИО <span class="req">*</span></label>
+                    <input type="text" name="fio" id="reg-fio" value="{{ form_data.get('fio', '') }}"
+                           placeholder="Иванов Иван Иванович" autocomplete="name" minlength="2" required>
+                </div>
+                <div class="form-field">
+                    <label for="reg-phone">Телефон <span class="req">*</span></label>
+                    <input type="tel" name="phone" id="reg-phone" value="{{ form_data.get('phone', '') }}"
+                           placeholder="+7 900 111-22-33" autocomplete="tel" required>
+                </div>
+                <div class="form-field">
+                    <label for="reg-login">Логин <span class="req">*</span></label>
+                    <input type="text" name="login" id="reg-login" value="{{ form_data.get('login', '') }}"
+                           placeholder="Минимум 3 символа" autocomplete="username" minlength="3" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-field">
+                        <label for="reg-password">Пароль <span class="req">*</span></label>
+                        <input type="password" name="password" id="reg-password"
+                               placeholder="Минимум 6 символов" autocomplete="new-password" minlength="6" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="reg-password2">Повторите пароль <span class="req">*</span></label>
+                        <input type="password" name="password2" id="reg-password2"
+                               placeholder="Ещё раз" autocomplete="new-password" minlength="6" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-register">Создать аккаунт</button>
+            </form>
+            <p class="auth-switch">
+                Уже есть аккаунт? <a href="{{ url_for('login') }}" id="link-login">Войти</a>
+            </p>
+            <p class="auth-legal">Нажимая «Создать аккаунт», вы соглашаетесь на обработку персональных данных.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

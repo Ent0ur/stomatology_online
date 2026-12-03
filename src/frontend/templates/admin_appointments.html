@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_nav, appointments_table %}
+{% block title %}Записи на день — панель администратора{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">Панель управления</span>
+            <h1>Записи на день</h1>
+            <p>Контролируйте поток пациентов и отменяйте визиты при необходимости.</p>
+        </div>
+        <a href="{{ url_for('admin_schedule', date=selected_date) }}" class="btn btn-outline" id="btn-go-schedule">Расписание</a>
+    </div>
+</section>
+
+<div class="container">{{ admin_nav('appointments') }}</div>
+
+<section class="section section-topless" id="admin-appointments">
+    <div class="container">
+        <div class="panel">
+            <div class="panel-head">
+                <div><h2>{{ selected_date|ru_date }} · {{ selected_date|weekday_ru }}</h2><p>Найдено записей: {{ appointments|length }}</p></div>
+            </div>
+            <form class="inline-filter" method="get" action="{{ url_for('admin_appointments') }}" id="appointments-filter">
+                <div class="filter-field">
+                    <label for="appointments-date">Дата</label>
+                    <input type="date" name="date" id="appointments-date" value="{{ selected_date }}" min="{{ today_iso }}">
+                </div>
+                <button type="submit" class="btn btn-soft" id="btn-filter-appointments">Показать</button>
+            </form>
+
+            {{ appointments_table(appointments, selected_date, cancel=True) }}
+        </div>
+
+        <div class="info-banner">
+            <span class="info-icon">i</span>
+            <p>Отмена администратором освобождает слот и отправляет пациенту SMS. Правило 12 часов действует только для онлайн-отмены пациентом.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

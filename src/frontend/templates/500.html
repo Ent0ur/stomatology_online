@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Ошибка сервера — Стоматология онлайн{% endblock %}
+{% block content %}
+<section class="section error-section" id="server-error-page">
+    <div class="container error-card">
+        <span class="error-code">500</span>
+        <h1>Не удалось выполнить операцию</h1>
+        <p>Мы записали ошибку в журнал. Попробуйте обновить страницу или вернуться на главную. Если проблема повторяется — позвоните администратору клиники.</p>
+        <div class="error-actions">
+            <a href="{{ url_for('index') }}" class="btn btn-primary">На главную</a>
+            <a href="{{ url_for('schedule') }}" class="btn btn-outline">Расписание</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

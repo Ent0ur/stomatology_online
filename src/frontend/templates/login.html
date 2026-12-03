@@ -1,0 +1,74 @@
+﻿{% extends "base.html" %}
+{% block title %}Вход — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="section auth-section">
+    <div class="container auth-grid">
+        <div class="auth-info">
+            <span class="eyebrow">Личный кабинет</span>
+            <h1>Вход в систему</h1>
+            <p class="lead">Пациенты видят свои записи, администраторы — расписание и заявки, врачи — список приёмов на день.</p>
+
+            <div class="auth-benefits">
+                <div class="auth-benefit">
+                    <span class="feature-icon">✓</span>
+                    <div><b>Мои записи</b><p>Дата, время, врач и услуга в одном месте.</p></div>
+                </div>
+                <div class="auth-benefit">
+                    <span class="feature-icon">↺</span>
+                    <div><b>Отмена и перенос</b><p>Онлайн, если до приёма больше {{ cancel_hours }} часов.</p></div>
+                </div>
+                <div class="auth-benefit">
+                    <span class="feature-icon">SMS</span>
+                    <div><b>Напоминания</b><p>Подтверждение и напоминание о визите на телефоне.</p></div>
+                </div>
+            </div>
+
+            <div class="demo-box" id="demo-accounts">
+                <h3>Демо-доступы для проверки</h3>
+                <div class="demo-buttons">
+                    <button type="button" class="demo-btn" id="demo-admin"
+                            data-login="admin">
+                        <b>Администратор</b><span>admin / admin123</span>
+                    </button>
+                    <button type="button" class="demo-btn" id="demo-client"
+                            data-login="client">
+                        <b>Пациент</b><span>client / client123</span>
+                    </button>
+                    <button type="button" class="demo-btn" id="demo-doctor"
+                            data-login="doctor">
+                        <b>Врач</b><span>doctor / doctor123</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="auth-card">
+            <div class="auth-card-head">
+                <h2>Войти в аккаунт</h2>
+                <p>Введите логин и пароль, выданные клиникой.</p>
+            </div>
+            <form method="post" action="{{ url_for('login') }}" id="login-form" data-testid="login-form">
+                <input type="hidden" name="next" value="{{ next_url }}">
+                <div class="form-field">
+                    <label for="input-login">Логин</label>
+                    <input type="text" name="login" id="input-login" value="{{ login_value }}"
+                           placeholder="Например, admin" autocomplete="username" required autofocus>
+                </div>
+                <div class="form-field">
+                    <label for="input-password">Пароль</label>
+                    <input type="password" name="password" id="input-password"
+                           placeholder="Введите пароль" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg" id="btn-login">Войти</button>
+            </form>
+            <p class="auth-switch">
+                Нет аккаунта? <a href="{{ url_for('register') }}" id="link-register">Зарегистрироваться как пациент</a>
+            </p>
+            <p class="auth-legal">Пароли хранятся в виде SHA-256 хеша (требование учебного проекта).</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+

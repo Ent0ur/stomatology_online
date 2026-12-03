@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% from "macros.html" import status_badge %}
+{% block title %}Перенос записи — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="{{ url_for('my_appointments') }}">Мои записи</a><span>/</span><span>Перенос</span>
+            </nav>
+            <h1>Перенос записи №{{ appointment.id }}</h1>
+            <p>Текущий визит: {{ appointment.date|ru_date }} в {{ appointment.time }}, {{ appointment.doctor_fio }}.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section section-topless">
+    <div class="container narrow-container">
+        <div class="form-card" id="reschedule-page">
+            <div class="current-appointment">
+                <div class="current-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 3v4M17 3v4M5 7v13h14V7M9 12h6M9 16h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                    <span class="eyebrow">Сейчас выбрано</span>
+                    <b>{{ appointment.date|ru_date }}, {{ appointment.time }}</b>
+                    <span class="muted">{{ appointment.service_name }} · {{ appointment.specialization }}</span>
+                </div>
+                {{ status_badge(appointment.status) }}
+            </div>
+
+            {% if free_slots %}
+            <form method="post" action="{{ url_for('reschedule_my_appointment', appointment_id=appointment.id) }}"
+                  id="reschedule-form" data-testid="reschedule-form">
+                <div class="form-field">
+                    <label for="select-new-slot">Новое время у {{ appointment.doctor_fio }}</label>
+                    <select name="new_slot_id" id="select-new-slot" required>
+                        <option value="" disabled selected>Выберите свободное окно</option>
+                        {% for slot in free_slots %}
+                        <option value="{{ slot.id }}">
+                            {{ slot.date|ru_date }} ({{ slot.date|weekday_ru }}), {{ slot.time }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-reschedule-submit">Перенести запись</button>
+                    <a href="{{ url_for('my_appointments') }}" class="btn btn-ghost">Отмена</a>
+                </div>
+            </form>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📅</div>
+                <h3>Свободных окон нет</h3>
+                <p>У этого врача пока нет доступного времени. Позвоните администратору клиники.</p>
+                <a href="{{ url_for('my_appointments') }}" class="btn btn-primary">Вернуться к записям</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="info-banner">
+            <span class="info-icon">i</span>
+            <p>Перенос возможен не позднее чем за {{ cancel_hours }} часов до приёма. Старый слот сразу освободится.</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

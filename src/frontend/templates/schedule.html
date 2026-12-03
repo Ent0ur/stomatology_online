@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% from "macros.html" import slot_grid %}
+{% block title %}Расписание врачей — Стоматология онлайн{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+    <div class="container page-hero-inner">
+        <div>
+            <nav class="breadcrumbs" aria-label="Хлебные крошки">
+                <a href="{{ url_for('index') }}">Главная</a><span>/</span><span>Расписание</span>
+            </nav>
+            <h1>Расписание врачей</h1>
+            <p>Выберите специалиста, дату и свободное окно. Запись занимает не больше двух минут.</p>
+        </div>
+        <div class="page-hero-badge">
+            <span class="pulse-dot"></span>
+            Найдено свободных окон: <b id="free-slots-count">{{ free_count }}</b>
+        </div>
+    </div>
+</section>
+
+<section class="section section-topless">
+    <div class="container">
+        <form class="filters-card" method="get" action="{{ url_for('schedule') }}" id="schedule-filter">
+            <div class="filter-field">
+                <label for="filter-doctor">Врач</label>
+                <select name="doctor_id" id="filter-doctor">
+                    <option value="">Все специалисты</option>
+                    {% for doctor in doctors %}
+                    <option value="{{ doctor.id }}" {% if selected_doctor == doctor.id %}selected{% endif %}>
+                        {{ doctor.fio }} — {{ doctor.specialization }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-field">
+                <label for="filter-date">Дата</label>
+                <input type="date" name="date" id="filter-date" value="{{ selected_date }}" min="{{ today_iso }}">
+            </div>
+            <button type="submit" class="btn btn-primary" id="btn-filter">
+                Показать расписание
+            </button>
+        </form>
+
+        <div class="date-pills" id="date-pills" aria-label="Быстрый выбор даты">
+            {% for day in date_options %}
+            <a href="{{ url_for('schedule', date=day.iso, doctor_id=selected_doctor) }}"
+               class="date-pill {% if selected_date == day.iso %}active{% endif %}"
+               id="date-pill-{{ day.iso }}" data-date="{{ day.iso }}">
+                <span>{{ day.weekday }}</span><b>{{ day.day }}</b><small>{{ day.month }}</small>
+            </a>
+            {% endfor %}
+        </div>
+
+        <div class="schedule-list" id="schedule-list" data-date="{{ selected_date }}">
+            {% if groups %}
+                {% for group in groups %}
+                <article class="doctor-schedule" id="doctor-section-{{ group.doctor.id }}"
+                         data-doctor-id="{{ group.doctor.id }}">
+                    <div class="doctor-schedule-head">
+                        <div class="doctor-avatar doctor-avatar-sm" aria-hidden="true">{{ group.doctor.fio[:1] }}</div>
+                        <div>
+                            <h2>{{ group.doctor.fio }}</h2>
+                            <p>{{ group.doctor.specialization }}</p>
+                        </div>
+                        <div class="doctor-schedule-meta">
+                            <span>{{ selected_date|weekday_ru }}, {{ selected_date|ru_date }}</span>
+                            <a href="{{ url_for('schedule', doctor_id=group.doctor.id, date=selected_date) }}"
+                               class="link-arrow">Только этот врач</a>
+                        </div>
+                    </div>
+                    <div class="slot-legend">
+                        <span><i class="legend-dot free"></i> свободно</span>
+                        <span><i class="legend-dot booked"></i> занято</span>
+                    </div>
+                    {{ slot_grid(group.slots) }}
+                </article>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state" id="schedule-empty">
+                    <div class="empty-icon">📅</div>
+                    <h3>На эту дату слотов нет</h3>
+                    <p>Попробуйте выбрать другую дату или другого специалиста.</p>
+                    <a href="{{ url_for('schedule') }}" class="btn btn-primary">Показать ближайшие окна</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="info-banner">
+            <span class="info-icon">i</span>
+            <p>
+                Отмена и перенос записи доступны онлайн не позднее чем за {{ cancel_hours }} часов до приёма.
+                Позже — позвоните администратору: <a href="tel:+74950000000">+7 (495) 000-00-00</a>.
+            </p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "macros.html" import admin_nav %}
+{% block title %}SMS-журнал — панель администратора{% endblock %}
+{% block content %}
+
+<section class="page-hero page-hero-compact">
+    <div class="container page-hero-inner">
+        <div>
+            <span class="eyebrow">Панель управления</span>
+            <h1>SMS-журнал</h1>
+            <p>История сообщений, отправленных сервисом уведомлений.</p>
+        </div>
+        <span class="page-hero-badge">Всего: <b>{{ messages|length }}</b></span>
+    </div>
+</section>
+
+<div class="container">{{ admin_nav('sms') }}</div>
+
+<section class="section section-topless" id="admin-sms">
+    <div class="container">
+        <div class="panel">
+            <div class="table-wrap">
+                <table class="data-table" id="sms-table" data-testid="sms-table">
+                    <thead>
+                        <tr><th>ID</th><th>Дата</th><th>Телефон</th><th>Сообщение</th><th>Статус</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for m in messages %}
+                        <tr id="sms-{{ m.id }}" data-testid="sms-{{ m.id }}">
+                            <td data-label="ID">{{ m.id }}</td>
+                            <td data-label="Дата">{{ m.created_at }}</td>
+                            <td data-label="Телефон">{{ m.phone }}</td>
+                            <td data-label="Сообщение" class="sms-message">{{ m.message }}</td>
+                            <td data-label="Статус"><span class="badge badge-{{ 'success' if m.status == 'sent' else 'danger' }}">{{ 'Доставлено' if m.status == 'sent' else 'Ошибка' }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if not messages %}
+            <div class="empty-state"><div class="empty-icon">✉️</div><h3>Сообщений пока нет</h3><p>После первой записи здесь появится SMS-подтверждение.</p></div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
